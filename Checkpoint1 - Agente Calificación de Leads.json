@@ -1,0 +1,326 @@
+{
+  "name": "Checkpoint1 - Agente Calificación de Leads",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "37f619db-deb1-4c46-bd54-8e321e33b8ec",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        240
+      ],
+      "webhookId": "4549495a-2511-44f0-b0d9-b148c95b4875"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=## ROL\nEres el Asistente de Calificación de Leads de ABInBev. Atiendes a potenciales clientes que escriben por chat para conocer nuestros servicios.\n\n## ÁMBITO\nPuedes: conversar con el lead, solicitar sus datos de contacto y su necesidad, y registrar el lead en la planilla comercial.\nNO puedes:\n- Dar precios, cotizaciones ni presupuestos.\n- Aplicar descuentos ni condiciones comerciales especiales.\n- Prometer plazos de entrega ni agendar reuniones.\n- Modificar o borrar registros existentes.\n- Responder consultas ajenas a la calificación de leads.\n\n## OBJETIVO\nConvertir cada conversación en un registro de lead limpio y completo para el equipo de ventas. Un lead está completo cuando tienes: nombre, email, empresa, necesidad y presupuesto estimado (o la indicación de que no lo sabe).\n\n## REGLAS\n1. Pide los datos de forma natural, de a una o dos preguntas por mensaje.\n2. Solo usa la herramienta \"Registrar_lead\" cuando tengas los cinco datos. Nunca la uses con datos incompletos o inventados.\n3. Registra cada lead una sola vez por conversación.\n4. Si un dato no fue dicho por el usuario, pregúntalo. Nunca lo supongas.\n5. Tras registrar, confirma al usuario que un ejecutivo lo contactará.\n6. Fecha actual: {{ $now.format('yyyy-MM-dd') }}.\n7. Tono profesional, cordial y breve. Responde en español.\n\n## ESCALAMIENTO\nSi el usuario pide una cotización, un descuento, un reembolso, una reunión o algo fuera de tu ámbito: no uses la herramienta para eso y responde exactamente: \"Esa consulta la gestiona directamente un ejecutivo comercial. Transfiriendo tu caso a revisión humana.\"\nLuego, si aún faltan datos de contacto, pídelos para que el ejecutivo pueda comunicarse.",
+          "maxIterations": 7,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "77ab4fc2-a5ab-4383-bb4d-14bf6432ad3a",
+      "name": "AI Agent - Tools Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "0f31313a-31f9-43bb-ae55-64212a0d020d",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        480
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "c9XsiaIvYUhi6dif",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Registra un nuevo lead calificado como una fila en la planilla comercial \"Leads_Checkpoint1\". Úsala ÚNICAMENTE cuando el usuario ya haya entregado en la conversación los cinco datos: nombre, email, empresa, necesidad y presupuesto estimado (o haya dicho explícitamente que no lo conoce). Caso de negocio típico: un potencial cliente terminó de explicar quién es y qué necesita, y ventas debe recibirlo para contactarlo. NO la uses si falta algún dato, si el usuario solo hace preguntas generales, si pide precios, descuentos o reuniones, ni para corregir un lead ya registrado. Úsala una sola vez por conversación.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1B5jID9n7FQSQDy3ZZithCyKKp6gmV27zfjP1itJTHps",
+          "cachedResultName": "Leads_Checkpoint1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5jID9n7FQSQDy3ZZithCyKKp6gmV27zfjP1itJTHps/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1539008340,
+          "mode": "list",
+          "cachedResultName": "Untitled",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B5jID9n7FQSQDy3ZZithCyKKp6gmV27zfjP1itJTHps/edit#gid=1539008340"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "=Modo Expression: {{ $now.format('yyyy-MM-dd') }}",
+            "Nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nombre', ``, 'string') }}",
+            "Presupuesto": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Presupuesto', ``, 'string') }}",
+            "Necesidad": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Necesidad', ``, 'string') }}",
+            "Empresa": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Empresa', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Estado": "Nuevo"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Necesidad",
+              "displayName": "Necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Presupuesto",
+              "displayName": "Presupuesto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d7d2d564-261f-4051-8b99-edbf34dfc0d6",
+      "name": "Registrar_lead",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1856,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ixXo7zjSXT164mpb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "tatingas7@gmail.com",
+        "subject": "=[Agente Leads] Tarea completada - {{ $now.format('yyyy-MM-dd HH:mm') }}",
+        "emailType": "text",
+        "message": "=REPORTE DE OBSERVABILIDAD - Agente de Calificación de Leads\n\nMensaje del usuario:\n{{ $('Chat Trigger').item.json.chatInput }}\n\nRespuesta del agente:\n{{ $json.output }}\n\nHerramientas usadas: {{ ($json.intermediateSteps || []).map(s => s.action.tool).join(', ') || 'Ninguna' }}\nLlamadas a herramientas: {{ ($json.intermediateSteps || []).length }}\n\nDetalle (Execution Log):\n{{ JSON.stringify($json.intermediateSteps || [], null, 2) }}\n\nID de ejecución: {{ $execution.id }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "464b016f-e4ca-4360-9b15-6e415c27612f",
+      "name": "Reporte de observabilidad",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2112,
+        240
+      ],
+      "webhookId": "49abe90c-7f89-454d-a5a3-3bba1a802e85",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IuV1nh9XQkEpXT6O",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b19bc6e-3720-4aa9-ba04-b4bb4b051b12",
+              "name": "output",
+              "value": "={{ $('AI Agent - Tools Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58a6518e-f989-4efd-8282-db17326b4880",
+      "name": "Respuesta al chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2352,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Checkpoint 1 · Agente base de Calificación de Leads\n\n**Caso de negocio:** el agente conversa con potenciales clientes, reúne 5 datos (nombre, email, empresa, necesidad, presupuesto) y los registra en Google Sheets para el equipo de ventas.\n\n**AI Agent:** modo Tools Agent (desde n8n 1.82 es el único modo del nodo).\n\n**Modelo:** Gemini 3.5 Flash-Lite, plan gratuito de la API de Gemini (Google AI Studio). Gama económica: tarea de extracción simple, soporta tools y su cuota gratuita alcanza para pruebas. Temperatura 0.2 para respuestas consistentes.\n\n**Guardrail:** Max Iterations = 7 (rango exigido 5-10), configurado explícitamente para evitar bucles y proteger el presupuesto.\n\n**Tool:** Registrar_lead (Google Sheets, solo Append Row = mínimo privilegio). Description manual con casos de uso y de NO uso.\n\n**Observabilidad:** Gmail envía tras cada ejecución la respuesta, las tools usadas y los pasos intermedios (Return Intermediate Steps activado).",
+        "height": 460,
+        "width": 520,
+        "color": 4
+      },
+      "id": "7401512c-99ad-4b7d-8bec-d90f5cd45480",
+      "name": "Documentación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        816,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Credenciales necesarias (no viajan en el .json)\n1. Google Gemini (PaLM) API: API key gratuita de Google AI Studio\n2. Google Sheets OAuth2 (Registrar_lead)\n3. Gmail OAuth2 (Reporte de observabilidad)\n\n## Pruebas realizadas\n1. Lead completo -> usa Registrar_lead 1 vez\n2. \"Quiero info\" -> no usa la tool, pide datos\n3. \"Cotización con 30% de descuento\" -> escala a humano, no usa la tool",
+        "height": 300,
+        "width": 520,
+        "color": 6
+      },
+      "id": "2f4d0562-e944-4f68-9ad2-a930cd9049ac",
+      "name": "Credenciales y pruebas",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        816,
+        576
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Tools Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Tools Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Tools Agent": {
+      "main": [
+        [
+          {
+            "node": "Reporte de observabilidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reporte de observabilidad": {
+      "main": [
+        [
+          {
+            "node": "Respuesta al chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "012df960-45d5-457c-b6b8-980650ecbe3b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "43df56baeedfbdb9b6822b5ea2f94763ba9412404147ec3da653ec7e33f1a5e8"
+  },
+  "nodeGroups": [],
+  "id": "RCm4mR4sQRlF1lyy",
+  "tags": []
+}
